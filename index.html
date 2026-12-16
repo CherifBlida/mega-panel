@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mega panel</title>
+<meta name="theme-color" content="#00463c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1412);--ink:light-dark(#10201c,#e8f0ec);--mute:light-dark(#5b6b66,#9fb2ab);--line:light-dark(#dfe7e3,#24332e);--card:light-dark(#f4f8f6,#131f1b);--hero:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--ok:light-dark(#0a7a55,#6fd3a6);--acc:light-dark(#00463c,#bfe89a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.acct b,.big b{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font-weight:600;background:var(--acc);color:var(--bg)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.warn{background:var(--coral);color:#1a0a06}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+header{background:var(--hero);color:#fff;padding:20px 16px 22px}
+header .in,main{max-width:1000px;margin:0 auto}
+header h1{font-size:34px}
+header .sub{color:var(--lime);margin-top:6px}
+.bar{height:10px;border-radius:6px;background:light-dark(#dfe7e3,#24332e);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+header .bar{background:rgba(255,255,255,.18);margin-top:14px;height:12px}
+header .bar i{background:var(--lime)}
+.hrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+header button{background:var(--lime);color:var(--hero)}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;background:rgba(255,255,255,.15);color:#fff}
+main{padding:16px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;max-width:200px;text-align:center;padding:12px 4px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px;min-height:56px}
+nav a.on{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+.list{display:grid;gap:8px}
+.acct{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;color:var(--ink);font-weight:400;width:100%}
+.acct b{font-size:18px}
+.acct .r{text-align:right;color:var(--mute);font-size:14px}
+.acct .bar{grid-column:1/-1}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--ok);vertical-align:middle}
+.dot.bad{background:var(--coral)}.dot.new{background:var(--mute)}
+.mute{color:var(--mute);font-size:14px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.big div{background:var(--card);border-radius:12px;padding:12px}
+.big b{display:block;font-size:26px}
+.checks{list-style:none;padding:0;margin:8px 0 0}
+.checks li{display:grid;grid-template-columns:26px minmax(0,1fr);padding:10px 0;border-bottom:1px solid var(--line)}
+.checks .y{color:var(--ok);font-weight:700}.checks .n{color:var(--coral);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.crumbs{display:flex;gap:4px;flex-wrap:wrap;font-size:14px;margin:8px 0}
+.crumbs button{min-height:36px;padding:6px 10px;background:var(--card);color:var(--ink)}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:4px 0}
+.item input{width:22px;height:22px;margin:0 auto}
+.item .n{overflow-wrap:anywhere}
+.item .n button{background:none;color:var(--acc);padding:8px 0;min-height:40px;text-align:left;font-weight:600}
+.item .s{color:var(--mute);font-size:14px;text-align:right;padding-right:4px}
+.selbar{position:sticky;bottom:72px;background:var(--hero);color:#fff;border-radius:14px;padding:12px;margin-top:12px;display:grid;gap:8px}
+.selbar select{background:#fff;color:#10201c}
+.selbar .row{margin:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border-radius:0;background:transparent;color:inherit;border:0}
+.seg button.on{background:var(--lime);color:var(--hero)}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:var(--card)}
+.run{border-bottom:1px solid var(--line);padding:12px 0}
+.run summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.run pre{white-space:pre-wrap;font-size:13px;background:var(--card);padding:10px;border-radius:8px;max-height:420px;overflow:auto}
+.tag{font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--card)}
+.tag.ok{color:var(--ok)}.tag.bad{color:var(--coral)}.tag.go{color:var(--acc)}
+.note{font-size:14px;color:var(--mute);margin:8px 0}
+.notice{border-left:4px solid var(--coral);padding:10px 12px;background:var(--card);border-radius:6px;margin:12px 0}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;max-width:92vw;display:none;z-index:9}
+dialog{border:0;border-radius:14px;padding:18px;max-width:420px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+h2{font-size:24px;margin:6px 0 4px}
+h3{font-size:18px;margin:18px 0 6px}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.q button{text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.q button.on{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.q small{display:block;color:var(--mute);font-size:13px}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1 id="headline">Mega panel</h1>
+  <div class="sub" id="subline">Connect your GitHub token in Settings to begin.</div>
+  <div class="bar"><i id="totbar" style="width:0"></i></div>
+  <div class="hrow"><button id="refreshAll">Check all accounts</button><button id="reload" class="ghost" style="color:#fff;border-color:rgba(255,255,255,.4)">Reload</button><span id="running" class="pill" hidden></span></div>
+</div></header>
+<main id="main"></main>
+<nav id="nav"><a href="#accounts">Accounts</a><a href="#send">Send</a><a href="#link">Link</a><a href="#activity">Activity</a><a href="#settings">Settings</a></nav>
+<div id="toast" role="status"></div>
+<dialog id="dlg"><p id="dlgMsg"></p><div class="row"><button id="dlgYes">Yes</button><button id="dlgNo" class="ghost">Cancel</button></div></dialog>
+<script src="nacl-fast.min.js"></script>
+<script src="sealbox.js"></script>
+<script>
+{
+const DATA = "mega-transfer/panel-data", WF = "mega-panel.yml", GB = 1024 ** 3;
+const S = {token: "", repo: "", accounts: [], runs: {}, gh: [], secrets: null, files: {}, cur: null, prefix: "", sel: new Set(), mode: "copy", quality: "best", loaded: false};
+try { S.token = localStorage.getItem("mp_token") || ""; S.repo = localStorage.getItem("mp_repo") || ""; } catch (e) {}
+if (!S.repo) { const h = location.hostname.split(".")[0]; S.repo = (location.hostname.endsWith("github.io") ? h : "CherifBlida") + "/automation"; }
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const gb = b => b == null ? "–" : b >= GB ? (b / GB).toFixed(2) + " GB" : b >= 1048576 ? (b / 1048576).toFixed(0) + " MB" : (b / 1024).toFixed(0) + " KB";
+const nat = (a, b) => a.localeCompare(b, undefined, {numeric: true});
+const ago = t => { if (!t) return "never"; const s = Date.now() / 1000 - t; return s < 90 ? "just now" : s < 5400 ? Math.round(s / 60) + " min ago" : s < 129600 ? Math.round(s / 3600) + " h ago" : Math.round(s / 86400) + " days ago"; };
+const slug = e => e.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+const secretName = e => "MEGA_" + slug(e).toUpperCase();
+const labelOf = e => { const l = e.split("@")[0]; return l.includes("+") ? l.split("+")[1] : l; };
+
+function toast(msg, ms = 4000) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", ms); }
+function ask(msg) { return new Promise(res => { $("dlgMsg").textContent = msg; const d = $("dlg"); d.showModal(); $("dlgYes").onclick = () => { d.close(); res(true); }; $("dlgNo").onclick = () => { d.close(); res(false); }; }); }
+
+async function api(path, opt = {}) {
+  if (!S.token) throw new Error("Add your GitHub token in Settings first");
+  const r = await fetch("https://api.github.com" + path, {...opt, headers: {Authorization: "Bearer " + S.token, Accept: opt.accept || "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(opt.body ? {"Content-Type": "application/json"} : {})}});
+  if (!r.ok) { let m = r.status + ""; try { m = (await r.json()).message || m; } catch (e) {} throw new Error(`GitHub: ${m}`); }
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+const R = () => "/repos/" + S.repo;
+
+async function load() {
+  if (!S.token) { render(); return; }
+  try {
+    const [o, n] = S.repo.split("/");
+    const q = `query($o:String!,$n:String!){repository(owner:$o,name:$n){
+      a:object(expression:"HEAD:${DATA}/accounts"){...on Tree{entries{name object{...on Blob{text}}}}}
+      r:object(expression:"HEAD:${DATA}/runs"){...on Tree{entries{name object{...on Blob{text}}}}}}}`;
+    const g = await api("/graphql", {method: "POST", body: JSON.stringify({query: q, variables: {o, n}})});
+    if (g.errors) throw new Error(g.errors[0].message);
+    const rp = g.data.repository;
+    S.accounts = (rp.a?.entries || []).map(e => { try { return JSON.parse(e.object.text); } catch (x) { return null; } }).filter(Boolean);
+    S.runs = {};
+    for (const e of rp.r?.entries || []) { try { const j = JSON.parse(e.object.text); S.runs[j.id] = j; } catch (x) {} }
+    S.files = {};
+    try { const s = await api(R() + "/actions/secrets?per_page=100"); S.secrets = s.secrets.map(x => x.name); } catch (e) { S.secrets = null; }
+    await loadRuns();
+    S.loaded = true;
+  } catch (e) { toast(e.message, 7000); }
+  render();
+}
+async function loadRuns() {
+  try { const r = await api(`${R()}/actions/workflows/${WF}/runs?per_page=25`); S.gh = r.workflow_runs; } catch (e) { S.gh = []; }
+  const busy = S.gh.filter(r => r.status !== "completed").length;
+  const p = $("running"); p.hidden = !busy; p.textContent = busy + (busy > 1 ? " jobs running" : " job running");
+  return busy;
+}
+
+function accountList() {
+  const by = new Map(S.accounts.map(a => [a.secret || secretName(a.email), a]));
+  if (S.secrets) {
+    for (const k of [...by.keys()]) if (!S.secrets.includes(k) && !S.secrets.includes("MEGA_ACCOUNTS")) by.delete(k);
+    for (const n of S.secrets) if (n.startsWith("MEGA_") && n !== "MEGA_ACCOUNTS" && !by.has(n)) by.set(n, {secret: n, email: n.slice(5).toLowerCase(), label: n.slice(5).toLowerCase(), fresh: true, checks: []});
+  }
+  return [...by.values()].sort((a, b) => nat(a.label, b.label));
+}
+const findAcc = email => S.accounts.find(a => a.email === email);
+const bad = a => a.fresh || a.error || (a.checks || []).some(c => !c.ok);
+
+function header() {
+  const L = accountList().filter(a => a.total);
+  const tot = L.reduce((s, a) => s + a.total, 0), used = L.reduce((s, a) => s + a.used, 0);
+  if (!S.token) return;
+  $("headline").textContent = L.length ? `${gb(tot - used)} free across ${accountList().length} accounts` : "Mega panel";
+  $("subline").textContent = L.length ? `${gb(used)} of ${gb(tot)} used · ${accountList().filter(bad).length} need attention` : "No account data yet. Add accounts in Settings, then Check all accounts.";
+  $("totbar").style.width = tot ? (100 * used / tot).toFixed(1) + "%" : "0";
+}
+
+function accOptions(exclude, need) {
+  const L = accountList().filter(a => a.email !== exclude && !a.fresh);
+  return `<option value="auto">Automatic: most free space</option>` + L.map(a => `<option value="${esc(a.email)}" ${need != null && a.free - 268435456 < need ? "disabled" : ""}>${esc(a.label)} — ${gb(a.free)} free</option>`).join("");
+}
+
+function render() {
+  const v = (location.hash || "#accounts").slice(1);
+  for (const a of document.querySelectorAll("nav a")) a.classList.toggle("on", a.getAttribute("href") === "#" + v);
+  header();
+  const m = $("main");
+  if (!S.token && v !== "settings") { m.innerHTML = `<h2>Connect GitHub</h2><p>This page works through your private GitHub repo. Open <a href="#settings">Settings</a> and paste a token once.</p>`; return; }
+  if (v === "accounts") S.cur ? viewAccount(m) : viewAccounts(m);
+  else if (v === "send") viewSend(m);
+  else if (v === "link") viewLink(m);
+  else if (v === "activity") viewActivity(m);
+  else viewSettings(m);
+}
+
+function viewAccounts(m) {
+  const L = accountList();
+  m.innerHTML = `<input id="find" placeholder="Search accounts" value="${esc(S.find || "")}" aria-label="Search accounts"><div class="list" id="alist" style="margin-top:10px"></div>`;
+  const draw = () => {
+    const f = (S.find || "").toLowerCase();
+    $("alist").innerHTML = L.filter(a => !f || (a.label + a.email).toLowerCase().includes(f)).map(a => `
+      <button class="acct" data-e="${esc(a.email)}">
+        <span><span class="dot ${a.fresh ? "new" : bad(a) ? "bad" : ""}"></span><b>${esc(a.label)}</b></span>
+        <span class="r">${a.fresh ? "not checked yet" : a.error ? "sign-in failed" : gb(a.free) + " free"}</span>
+        <span class="mute">${a.fresh ? "added — run Check" : esc(a.files ?? 0) + " files · checked " + ago(a.checked)}</span>
+        <span class="r">${a.total ? gb(a.used) + " / " + gb(a.total) : ""}</span>
+        <span class="bar"><i style="width:${a.total ? (100 * a.used / a.total).toFixed(1) : 0}%"></i></span>
+      </button>`).join("") || `<p class="mute">No accounts yet. Add them in <a href="#settings">Settings</a>.</p>`;
+    for (const b of document.querySelectorAll(".acct")) b.onclick = () => { S.cur = b.dataset.e; S.prefix = ""; S.sel.clear(); render(); scrollTo(0, 0); };
+  };
+  $("find").oninput = e => { S.find = e.target.value; draw(); };
+  draw();
+}
+
+async function getFiles(email) {
+  if (!S.files[email]) {
+    const t = await api(`${R()}/contents/${DATA}/files/${slug(email)}.json`, {accept: "application/vnd.github.raw+json"}).catch(() => null);
+    S.files[email] = Array.isArray(t) ? t : (typeof t === "string" ? JSON.parse(t) : []);
+  }
+  return S.files[email];
+}
+
+function viewAccount(m) {
+  const a = accountList().find(x => x.email === S.cur);
+  if (!a) { S.cur = null; return render(); }
+  m.innerHTML = `<button class="ghost" id="back">All accounts</button>
+    <h2 style="margin-top:14px">${esc(a.label)}</h2><div class="mute">${esc(a.email)}</div>
+    ${a.fresh ? `<p class="notice">Added but not checked yet. Tap Check now.</p>` : `
+    <div class="big"><div><b>${gb(a.free)}</b>free</div><div><b>${gb(a.used)}</b>of ${gb(a.total)} used</div><div><b>${esc(a.files ?? "–")}</b>files (${esc(a.videos ?? 0)} videos)</div><div><b>${ago(a.checked)}</b>last checked</div></div>
+    <div class="bar"><i style="width:${a.total ? (100 * a.used / a.total).toFixed(1) : 0}%"></i></div>`}
+    <h3>Checks</h3><ul class="checks">${(a.checks || []).map(c => `<li><span class="${c.ok ? "y" : "n"}">${c.ok ? "✓" : "✕"}</span><span><b>${esc(c.name)}</b><br><span class="mute">${esc(c.detail)}</span></span></li>`).join("") || "<li><span></span><span class='mute'>none yet</span></li>"}</ul>
+    <div class="row"><button id="chk">Check now</button><button class="ghost" id="tidy">Tidy</button><button class="ghost" id="sendAll">Send everything…</button></div>
+    <p class="note">Check signs in, measures storage and compares files with the Drive record. Tidy merges same-named folders and empties the rubbish bin.</p>
+    <h3>Files</h3><div id="fb"><p class="mute">Loading files…</p></div>`;
+  $("back").onclick = () => { S.cur = null; render(); };
+  $("chk").onclick = () => run("status", {account: a.email}, a.label);
+  $("tidy").onclick = async () => { if (await ask(`Tidy ${a.label}? This merges duplicate folders and permanently empties its rubbish bin.`)) run("tidy", {account: a.email}, a.label); };
+  $("sendAll").onclick = () => { S.sendFrom = a.email; S.sendPaths = []; location.hash = "#send"; };
+  if (!a.fresh) getFiles(a.email).then(() => drawFiles(a)).catch(e => $("fb").textContent = e.message);
+  else $("fb").innerHTML = "";
+}
+
+function drawFiles(a) {
+  const files = S.files[a.email] || [], pre = S.prefix;
+  const dirs = new Map(), here = [];
+  for (const [p, s] of files) {
+    if (pre && !p.startsWith(pre + "/")) continue;
+    const rest = pre ? p.slice(pre.length + 1) : p, i = rest.indexOf("/");
+    if (i < 0) here.push([p, rest, s]);
+    else { const d = rest.slice(0, i), x = dirs.get(d) || [0, 0]; x[0] += s; x[1]++; dirs.set(d, x); }
+  }
+  const parts = pre ? pre.split("/") : [];
+  const size = p => files.filter(([q]) => q === p || q.startsWith(p + "/")).reduce((t, [, s]) => t + s, 0);
+  const selSize = [...S.sel].reduce((t, p) => t + size(p), 0);
+  $("fb").innerHTML = `<div class="crumbs"><button data-p="">${esc(a.label)}</button>${parts.map((x, i) => `<button data-p="${esc(parts.slice(0, i + 1).join("/"))}">${esc(x)}</button>`).join("")}</div>
+    ${[...dirs].sort((x, y) => nat(x[0], y[0])).map(([d, [s, n]]) => { const p = pre ? pre + "/" + d : d; return `<div class="item"><input type="checkbox" data-s="${esc(p)}" ${S.sel.has(p) ? "checked" : ""} aria-label="Select ${esc(d)}"><span class="n"><button data-p="${esc(p)}">${esc(d)}/</button></span><span class="s">${n} files<br>${gb(s)}</span></div>`; }).join("")}
+    ${here.sort((x, y) => nat(x[1], y[1])).map(([p, n, s]) => `<div class="item"><input type="checkbox" data-s="${esc(p)}" ${S.sel.has(p) ? "checked" : ""} aria-label="Select ${esc(n)}"><span class="n">${esc(n)}</span><span class="s">${gb(s)}</span></div>`).join("")}
+    ${!files.length ? `<p class="mute">No file list yet: run Check now.</p>` : ""}
+    ${S.sel.size ? `<div class="selbar"><b>${S.sel.size} selected · ${gb(selSize)}</b>
+      <select id="selTo" aria-label="Send to">${accOptions(a.email, selSize)}</select>
+      <div class="row"><div class="seg" role="group" style="flex:1"><button data-m="copy" class="${S.mode === "copy" ? "on" : ""}">Copy</button><button data-m="move" class="${S.mode === "move" ? "on" : ""}">Move</button></div><button id="selGo" style="background:var(--lime);color:var(--hero)">Send</button><button class="ghost" id="selClr" style="color:#fff">Clear</button></div></div>` : ""}`;
+  for (const b of document.querySelectorAll("#fb [data-p]")) b.onclick = () => { S.prefix = b.dataset.p; drawFiles(a); };
+  for (const c of document.querySelectorAll("#fb [data-s]")) c.onchange = () => { c.checked ? S.sel.add(c.dataset.s) : S.sel.delete(c.dataset.s); drawFiles(a); };
+  for (const b of document.querySelectorAll("#fb [data-m]")) b.onclick = () => { S.mode = b.dataset.m; drawFiles(a); };
+  if (S.sel.size) {
+    $("selClr").onclick = () => { S.sel.clear(); drawFiles(a); };
+    $("selGo").onclick = () => send(a.email, [...S.sel], $("selTo").value, S.mode, selSize);
+  }
+}
+
+async function send(from, paths, to, mode, size) {
+  const fl = labelOf(from), tl = to === "auto" ? "the account with most free space" : labelOf(to);
+  const what = paths.length ? `${paths.length} item(s), ${gb(size)}` : `everything (${gb(size)})`;
+  if (mode === "move" && !await ask(`Move ${what} from ${fl} to ${tl}? Files are deleted from ${fl} only after every one is confirmed on ${tl}, and ${fl}'s rubbish bin is emptied.`)) return;
+  if (await run("transfer", {from, to, paths, mode}, `${fl} → ${to === "auto" ? "auto" : tl}`)) S.sel.clear();
+}
+
+function viewSend(m) {
+  const L = accountList().filter(a => !a.fresh);
+  const from = S.sendFrom || L[0]?.email;
+  const a = L.find(x => x.email === from);
+  m.innerHTML = `<h2>Send between accounts</h2>
+    <p class="note">Mega to Mega, done on Mega's servers: nothing is downloaded, and big folders take seconds. To pick single files, open an account and tick them.</p>
+    <label for="sFrom">From</label><select id="sFrom">${L.map(x => `<option value="${esc(x.email)}" ${x.email === from ? "selected" : ""}>${esc(x.label)} — ${gb(x.used)} used</option>`).join("")}</select>
+    <label for="sWhat">What</label><select id="sWhat"><option value="">Everything on it</option></select>
+    <label for="sTo">To</label><select id="sTo">${accOptions(from)}</select>
+    <label>How</label><div class="seg" role="group"><button data-m="copy" class="${S.mode === "copy" ? "on" : ""}">Copy (keep both)</button><button data-m="move" class="${S.mode === "move" ? "on" : ""}">Move (free the source)</button></div>
+    <div class="row"><button id="sGo">Send</button></div>`;
+  $("sFrom").onchange = e => { S.sendFrom = e.target.value; viewSend(m); };
+  for (const b of document.querySelectorAll("[data-m]")) b.onclick = () => { S.mode = b.dataset.m; viewSend(m); };
+  if (a) getFiles(a.email).then(files => {
+    const dirs = new Map();
+    for (const [p, s] of files) { const parts = p.split("/"); for (let i = 1; i < Math.min(parts.length, 5); i++) { const d = parts.slice(0, i).join("/"); dirs.set(d, (dirs.get(d) || 0) + s); } }
+    $("sWhat").innerHTML = `<option value="">Everything on it (${gb(files.reduce((t, [, s]) => t + s, 0))})</option>` + [...dirs].sort((x, y) => nat(x[0], y[0])).map(([d, s]) => `<option value="${esc(d)}">${esc(d)} — ${gb(s)}</option>`).join("");
+    if (S.sendPaths?.length) $("sWhat").value = S.sendPaths[0];
+  });
+  $("sGo").onclick = () => {
+    const p = $("sWhat").value, files = S.files[from] || [];
+    const size = files.filter(([q]) => !p || q === p || q.startsWith(p + "/")).reduce((t, [, s]) => t + s, 0);
+    send(from, p ? [p] : [], $("sTo").value, S.mode, size);
+  };
+}
+
+const QUAL = [["best", "Best original", "Highest resolution and bitrate the site offers"], ["phone", "Best, plays everywhere", "Highest resolution, prefers H.264 MP4"], ["1080", "Up to 1080p", "Smaller files"], ["720", "Up to 720p", "Smallest video"], ["audio", "Audio only", "Best audio track"]];
+function viewLink(m) {
+  m.innerHTML = `<h2>Link → Mega</h2>
+    <p class="note">One link per line. Works with direct video links, Mega links (copied on Mega's servers, no download), Google Drive share links, and the 1,800+ sites yt-dlp supports.</p>
+    <label for="lUrls">Links</label><textarea id="lUrls" placeholder="https://…">${esc(S.urls || "")}</textarea>
+    <label>Quality</label><div class="q">${QUAL.map(([k, t, d]) => `<button data-q="${k}" class="${S.quality === k ? "on" : ""}">${t}<small>${d}</small></button>`).join("")}</div>
+    <label for="lTo">Save to</label><select id="lTo">${accOptions()}</select>
+    <label for="lFolder">Folder on Mega</label><input id="lFolder" value="${esc(S.folder || "Links")}">
+    <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="lPl" style="width:22px;height:22px"> Whole playlist or channel when a link is one</label>
+    <div class="row"><button id="lGo">Save to Mega</button></div>
+    <div class="card"><b>How reliable is it?</b><ul class="note" style="padding-left:18px;margin:6px 0 0">
+      <li>Direct file links, Mega links and most video sites: reliable, original quality, each file size-checked on Mega after upload.</li>
+      <li>YouTube blocks cloud servers unless it gets cookies from a signed-in browser: add YTDLP_COOKIES in Settings (use a spare Google account). Even then it can break when YouTube changes things; yt-dlp is updated on every run.</li>
+      <li>Sites that need a login (Vimeo, Instagram, private videos) need cookies too. DRM streaming services (Netflix, Disney+…) cannot be saved.</li>
+      <li>Limits: about 5½ hours and ~14 GB per run; a file bigger than any account's free space is refused.</li></ul></div>`;
+  $("lUrls").oninput = e => S.urls = e.target.value;
+  $("lFolder").oninput = e => S.folder = e.target.value;
+  for (const b of document.querySelectorAll("[data-q]")) b.onclick = () => { S.quality = b.dataset.q; for (const x of document.querySelectorAll("[data-q]")) x.classList.toggle("on", x === b); };
+  $("lGo").onclick = async () => {
+    const urls = $("lUrls").value.split(/\s+/).filter(u => /^https?:\/\//.test(u));
+    if (!urls.length) return toast("Paste at least one link");
+    if (await run("link", {urls, to: $("lTo").value, folder: $("lFolder").value.trim() || "Links", quality: S.quality, playlist: $("lPl").checked}, `${urls.length} link(s)`)) { S.urls = ""; }
+  };
+}
+
+function viewActivity(m) {
+  const tag = r => r.status !== "completed" ? `<span class="tag go">${r.status === "queued" ? "waiting" : "running"}</span>` : `<span class="tag ${r.conclusion === "success" ? "ok" : "bad"}">${r.conclusion === "success" ? "done" : esc(r.conclusion)}</span>`;
+  m.innerHTML = `<h2>Activity</h2><p class="note">Updates on its own while something runs.</p>` + (S.gh.map(r => {
+    const rec = S.runs[r.id];
+    return `<details class="run" ${r.status !== "completed" ? "open" : ""}><summary><span><b>${esc(r.display_title)}</b><br><span class="mute">${new Date(r.created_at).toLocaleString()}</span></span>${tag(r)}</summary>
+      ${rec ? `<pre>${esc(rec.lines.join("\n"))}</pre>` : `<p class="mute">${r.status === "completed" ? "No details saved." : "Working… details appear when it finishes."}</p>`}
+      <a href="${esc(r.html_url)}">Open on GitHub</a></details>`;
+  }).join("") || `<p class="mute">Nothing has run yet.</p>`);
+}
+
+function viewSettings(m) {
+  const has = n => S.secrets ? (S.secrets.includes(n) ? `<span class="tag ok">saved</span>` : `<span class="tag">not set</span>`) : "";
+  m.innerHTML = `<h2>Settings</h2>
+    <div class="card"><b>GitHub connection</b>
+      <label for="tok">Token</label><input id="tok" type="password" autocomplete="off" value="${esc(S.token)}" placeholder="github_pat_…">
+      <label for="rep">Repository</label><input id="rep" value="${esc(S.repo)}">
+      <div class="row"><button id="saveTok">Save and connect</button>${S.token ? `<button class="ghost" id="forget">Forget token on this phone</button>` : ""}</div>
+      <p class="note">Fine-grained token, only for this repository, with: Actions read and write, Secrets read and write, Contents read-only. It stays in this browser only.</p></div>
+    <div class="card"><b>Add Mega accounts</b>
+      <label for="addLines">One per line: email, then password</label><textarea id="addLines" placeholder="name+ghs43@gmail.com password"></textarea>
+      <label for="addPw">Or: same password for every line that has only an email</label><input id="addPw" type="password" autocomplete="new-password">
+      <div class="row"><button id="addGo">Add and check</button></div>
+      <p class="note">Each account is stored as an encrypted GitHub secret; this page cannot read passwords back.</p></div>
+    <div class="card"><b>Remove an account</b>
+      <label for="rmSel">Account</label><select id="rmSel">${accountList().map(a => `<option value="${esc(a.secret)}">${esc(a.label)}</option>`).join("")}</select>
+      <div class="row"><button class="warn" id="rmGo">Remove from panel</button></div>
+      <p class="note">Only forgets the login. Nothing on Mega is deleted.</p></div>
+    <div class="card"><b>Connections</b>
+      ${[["GDRIVE_CLIENT_ID", "Google OAuth client ID"], ["GDRIVE_CLIENT_SECRET", "Google OAuth client secret"], ["GDRIVE_TOKEN", "Google Drive token (the JSON from GDRIVE_TOKEN.txt)"], ["YTDLP_COOKIES", "Cookies for YouTube and login sites (Netscape cookies.txt)"]].map(([n, d]) => `<label for="sec_${n}">${d} ${has(n)}</label><textarea id="sec_${n}" style="min-height:60px" autocomplete="off" placeholder="paste to replace"></textarea><div class="row" style="margin:6px 0"><button class="ghost" data-sec="${n}">Save ${n}</button></div>`).join("")}</div>
+    <div class="card"><b>Other jobs</b><div class="row"><button class="ghost" id="aud">Audit every account</button><button class="ghost" id="drv">Drive → Mega (rules.json)</button><button class="ghost" id="drvDry">Drive → Mega, dry run</button></div></div>`;
+  $("saveTok").onclick = () => { S.token = $("tok").value.trim(); S.repo = $("rep").value.trim(); try { localStorage.setItem("mp_token", S.token); localStorage.setItem("mp_repo", S.repo); } catch (e) {} toast("Connecting…"); load(); };
+  if ($("forget")) $("forget").onclick = () => { try { localStorage.removeItem("mp_token"); } catch (e) {} S.token = ""; render(); };
+  $("addGo").onclick = addAccounts;
+  $("rmGo").onclick = async () => { const n = $("rmSel").value; if (!n) return; if (await ask(`Remove ${n} from the panel? Nothing on Mega is deleted.`)) { try { await api(`${R()}/actions/secrets/${n}`, {method: "DELETE"}); toast("Removed"); load(); } catch (e) { toast(e.message, 7000); } } };
+  for (const b of document.querySelectorAll("[data-sec]")) b.onclick = async () => { const n = b.dataset.sec, v = $("sec_" + n).value.trim(); if (!v) return toast("Paste a value first"); try { await putSecret(n, v); $("sec_" + n).value = ""; toast(n + " saved"); load(); } catch (e) { toast(e.message, 7000); } };
+  $("aud").onclick = () => run("audit", {}, "all accounts");
+  $("drv").onclick = async () => { if (await ask("Copy more videos from Google Drive to Mega using rules.json?")) run("drive", {}, ""); };
+  $("drvDry").onclick = () => run("drive", {dry_run: true}, "dry run");
+}
+
+let KEY = null;
+async function putSecret(name, value) {
+  if (!KEY) KEY = await api(`${R()}/actions/secrets/public-key`);
+  const pk = Uint8Array.from(atob(KEY.key), c => c.charCodeAt(0));
+  const sealed = sealbox(new TextEncoder().encode(value), pk);
+  let bin = ""; for (const b of sealed) bin += String.fromCharCode(b);
+  await api(`${R()}/actions/secrets/${name}`, {method: "PUT", body: JSON.stringify({encrypted_value: btoa(bin), key_id: KEY.key_id})});
+}
+
+async function addAccounts() {
+  const shared = $("addPw").value;
+  const rows = $("addLines").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => { const i = l.search(/\s/); return i < 0 ? [l, shared] : [l.slice(0, i), l.slice(i + 1).trim()]; });
+  const badRow = rows.find(([e, p]) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || !p);
+  if (!rows.length) return toast("Add at least one line");
+  if (badRow) return toast(`Check this line: ${badRow[0]} (email and password needed)`, 6000);
+  const b = $("addGo"); b.disabled = true;
+  try {
+    let n = 0;
+    for (const [e, p] of rows) { b.textContent = `Saving ${++n}/${rows.length}…`; await putSecret(secretName(e), `${e.toLowerCase()} ${p}`); }
+    $("addLines").value = ""; $("addPw").value = "";
+    await run("status", {accounts: rows.map(r => r[0].toLowerCase())}, `${rows.length} new account(s)`);
+  } catch (e) { toast(e.message, 7000); }
+  b.disabled = false; b.textContent = "Add and check";
+}
+
+async function run(action, args, note) {
+  try {
+    await api(`${R()}/actions/workflows/${WF}/dispatches`, {method: "POST", body: JSON.stringify({ref: "main", inputs: {action, args: JSON.stringify(args), note: note || ""}})});
+    toast("Started. Follow it in Activity.");
+    setTimeout(async () => { await loadRuns(); if ((location.hash || "#accounts") === "#activity") render(); poll(); }, 3000);
+    return true;
+  } catch (e) { toast(e.message, 7000); return false; }
+}
+
+let pollH = null, wasBusy = 0;
+async function poll() {
+  clearTimeout(pollH);
+  if (!S.token) return;
+  const busy = await loadRuns();
+  if (wasBusy && busy < wasBusy) await load(); else if (location.hash === "#activity") render();
+  wasBusy = busy;
+  pollH = setTimeout(poll, busy ? 10000 : 60000);
+}
+
+$("refreshAll").onclick = () => run("status", {}, "all accounts");
+$("reload").onclick = () => { toast("Reloading…", 1500); load(); };
+addEventListener("hashchange", render);
+document.querySelector('nav a[href="#accounts"]').addEventListener("click", () => { S.cur = null; });
+load().then(poll);
+}
+</script>
+</body>
+</html>
