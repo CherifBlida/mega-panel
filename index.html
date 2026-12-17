@@ -311,8 +311,8 @@ function viewLink(m) {
     <div class="row"><button id="lGo">Save to Mega</button></div>
     <div class="card"><b>How reliable is it?</b><ul class="note" style="padding-left:18px;margin:6px 0 0">
       <li>Direct file links, Mega links and most video sites: reliable, original quality, each file size-checked on Mega after upload.</li>
-      <li>YouTube blocks cloud servers unless it gets cookies from a signed-in browser: add YTDLP_COOKIES in Settings (use a spare Google account). Even then it can break when YouTube changes things; yt-dlp is updated on every run.</li>
-      <li>Sites that need a login (Vimeo, Instagram, private videos) need cookies too. DRM streaming services (Netflix, Disney+…) cannot be saved.</li>
+      <li>YouTube blocks cloud servers unless it gets cookies from a signed-in browser: save a login for youtube.com in Settings → Site logins (use a spare Google account). Even then it can break when YouTube changes things; yt-dlp is updated on every run.</li>
+      <li>Sites that need a login (Vimeo, Instagram, private or members-only videos): save a login for the site in Settings → Site logins. DRM streaming services (Netflix, Disney+…) cannot be saved.</li>
       <li>Limits: about 5½ hours and ~14 GB per run; a file bigger than any account's free space is refused.</li></ul></div>`;
   $("lUrls").oninput = e => S.urls = e.target.value;
   $("lFolder").oninput = e => S.folder = e.target.value;
@@ -352,13 +352,49 @@ function viewSettings(m) {
       <div class="row"><button class="warn" id="rmGo">Remove from panel</button></div>
       <p class="note">Only forgets the login. Nothing on Mega is deleted.</p></div>
     <div class="card"><b>Connections</b>
-      ${[["GDRIVE_CLIENT_ID", "Google OAuth client ID"], ["GDRIVE_CLIENT_SECRET", "Google OAuth client secret"], ["GDRIVE_TOKEN", "Google Drive token (the JSON from GDRIVE_TOKEN.txt)"], ["YTDLP_COOKIES", "Cookies for YouTube and login sites (Netscape cookies.txt)"]].map(([n, d]) => `<label for="sec_${n}">${d} ${has(n)}</label><textarea id="sec_${n}" style="min-height:60px" autocomplete="off" placeholder="paste to replace"></textarea><div class="row" style="margin:6px 0"><button class="ghost" data-sec="${n}">Save ${n}</button></div>`).join("")}</div>
+      ${[["GDRIVE_CLIENT_ID", "Google OAuth client ID"], ["GDRIVE_CLIENT_SECRET", "Google OAuth client secret"], ["GDRIVE_TOKEN", "Google Drive token (the JSON from GDRIVE_TOKEN.txt)"]].map(([n, d]) => `<label for="sec_${n}">${d} ${has(n)}</label><textarea id="sec_${n}" style="min-height:60px" autocomplete="off" placeholder="paste to replace"></textarea><div class="row" style="margin:6px 0"><button class="ghost" data-sec="${n}">Save ${n}</button></div>`).join("")}</div>
+    <div class="card"><b>Site logins</b>
+      <p class="note">For sites where you must be signed in to watch or download. Saved encrypted like your Mega accounts and used only for links from that site.</p>
+      ${(S.secrets || []).filter(n => /^(COOKIES_|LOGIN_|YTDLP_COOKIES$)/.test(n)).map(n => `<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><span class="n">${esc(n.replace(/^(COOKIES|LOGIN)_/, "").replace(/_/g, ".").toLowerCase())} <span class="tag">${n.startsWith("LOGIN_") ? "password" : "cookies"}</span></span><button class="ghost" data-del="${esc(n)}">Remove</button></div>`).join("") || `<p class="mute">None saved yet.</p>`}
+      <label for="slSite">Site</label><input id="slSite" placeholder="vimeo.com" autocapitalize="off">
+      <label>How to sign in</label><div class="seg" role="group"><button data-lk="cookies" class="${S.lk !== "pw" ? "on" : ""}">Cookies (any site)</button><button data-lk="pw" class="${S.lk === "pw" ? "on" : ""}">Username + password</button></div>
+      <div ${S.lk === "pw" ? "hidden" : ""}><label for="slCookies">Contents of cookies.txt</label><textarea id="slCookies" autocomplete="off" placeholder="# Netscape HTTP Cookie File"></textarea>
+        <p class="note">Only lines for this site are kept, even if the file has more.</p></div>
+      <div ${S.lk === "pw" ? "" : "hidden"}><label for="slUser">Username or email</label><input id="slUser" autocomplete="off" autocapitalize="off"><label for="slPass">Password</label><input id="slPass" type="password" autocomplete="new-password">
+        <p class="note">Works only on sites yt-dlp can sign in to itself, and not with two-step codes. If it fails, use cookies.</p></div>
+      <div class="row"><button id="slGo">Save login</button></div>
+      <details class="note"><summary>How to get cookies.txt</summary><ol style="padding-left:18px">
+        <li>On a computer, install the browser extension “Get cookies.txt LOCALLY” (Chrome or Firefox). On Android, Firefox with the “cookies.txt” add-on also works. iPhone browsers can't export cookies.</li>
+        <li>Sign in to the site, open any video page, click the extension and export or copy the cookies for that site only.</li>
+        <li>Paste the text here and save. When downloads start failing with “sign in” errors, the cookies have expired: export and save again.</li>
+        <li>Signing out of the site in that browser cancels the cookies, so just close the tab. For YouTube use a spare Google account.</li></ol></details></div>
     <div class="card"><b>Other jobs</b><div class="row"><button class="ghost" id="aud">Audit every account</button><button class="ghost" id="drv">Drive → Mega (rules.json)</button><button class="ghost" id="drvDry">Drive → Mega, dry run</button></div></div>`;
   $("saveTok").onclick = () => { S.token = $("tok").value.trim(); S.repo = $("rep").value.trim(); try { localStorage.setItem("mp_token", S.token); localStorage.setItem("mp_repo", S.repo); } catch (e) {} toast("Connecting…"); load(); };
   if ($("forget")) $("forget").onclick = () => { try { localStorage.removeItem("mp_token"); } catch (e) {} S.token = ""; render(); };
   $("addGo").onclick = addAccounts;
   $("rmGo").onclick = async () => { const n = $("rmSel").value; if (!n) return; if (await ask(`Remove ${n} from the panel? Nothing on Mega is deleted.`)) { try { await api(`${R()}/actions/secrets/${n}`, {method: "DELETE"}); toast("Removed"); load(); } catch (e) { toast(e.message, 7000); } } };
   for (const b of document.querySelectorAll("[data-sec]")) b.onclick = async () => { const n = b.dataset.sec, v = $("sec_" + n).value.trim(); if (!v) return toast("Paste a value first"); try { await putSecret(n, v); $("sec_" + n).value = ""; toast(n + " saved"); load(); } catch (e) { toast(e.message, 7000); } };
+  for (const b of document.querySelectorAll("[data-lk]")) b.onclick = () => { S.lk = b.dataset.lk; viewSettings(m); };
+  for (const b of document.querySelectorAll("[data-del]")) b.onclick = async () => { if (!await ask(`Remove the saved login ${b.dataset.del}?`)) return; try { await api(`${R()}/actions/secrets/${b.dataset.del}`, {method: "DELETE"}); toast("Removed"); load(); } catch (e) { toast(e.message, 7000); } };
+  $("slGo").onclick = async () => {
+    const sites = $("slSite").value.toLowerCase().split(/[\s,]+/).map(x => x.replace(/^https?:\/\//, "").replace(/[\/:].*$/, "").replace(/^www\./, "")).filter(Boolean);
+    if (!sites.length) return toast("Type the site, e.g. vimeo.com");
+    const key = sites[0].replace(/[^a-z0-9]+/g, "_").toUpperCase();
+    let name, value;
+    if (S.lk === "pw") {
+      const u = $("slUser").value.trim(), p = $("slPass").value;
+      if (!u || !p) return toast("Type the username and password");
+      name = "LOGIN_" + key; value = JSON.stringify({site: sites[0], login: u, password: p});
+    } else {
+      const lines = $("slCookies").value.split(/\r?\n/).filter(l => l.split("\t").length >= 7);
+      const keep = lines.filter(l => { const d = l.split("\t")[0].replace(/^#HttpOnly_/, "").replace(/^\./, "").toLowerCase(); return sites.some(x => d === x || d.endsWith("." + x)); });
+      if (!lines.length) return toast("That doesn't look like a cookies.txt file", 6000);
+      if (!keep.length) return toast(`No cookies for ${sites.join(", ")} in that text`, 6000);
+      name = "COOKIES_" + key; value = "# Netscape HTTP Cookie File\n" + keep.join("\n") + "\n";
+      if (keep.length < lines.length) toast(`Kept ${keep.length} of ${lines.length} cookies (only ${sites.join(", ")})`, 5000);
+    }
+    try { await putSecret(name, value); $("slCookies").value = ""; $("slPass").value = ""; toast(`Login for ${sites[0]} saved`); load(); } catch (e) { toast(e.message, 7000); }
+  };
   $("aud").onclick = () => run("audit", {}, "all accounts");
   $("drv").onclick = async () => { if (await ask("Copy more videos from Google Drive to Mega using rules.json?")) run("drive", {}, ""); };
   $("drvDry").onclick = () => run("drive", {dry_run: true}, "dry run");
